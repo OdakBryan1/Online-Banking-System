@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login - Secure</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        /* ===== GLOBAL ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Roboto, sans-serif;
+    background: #f4f7fa;
+}
+
+/* ===== AUTH WRAPPER ===== */
+.auth-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ===== LEFT BRAND PANEL ===== */
+.auth-left {
+    flex: 1;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+}
+
+.brand h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.brand p {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+/* ===== RIGHT LOGIN PANEL ===== */
+.auth-right {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    background: #ffffff;
+}
+
+/* ===== LOGIN CARD ===== */
+.login-container {
+    width: 100%;
+    max-width: 380px;
+}
+
+.login-container h2 {
+    margin-bottom: 25px;
+    color: #2c5364;
+    text-align: center;
+}
+
+/* ===== FLOATING INPUTS ===== */
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.input-group label {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    color: #888;
+    font-size: 14px;
+    transition: 0.3s ease;
+    pointer-events: none;
+    background: white;
+    padding: 0 5px;
+}
+
+.input-group input:focus + label,
+.input-group input:valid + label {
+    top: -8px;
+    left: 8px;
+    font-size: 12px;
+    color: #2c5364;
+}
+
+/* ===== BUTTON ===== */
+.login-container button {
+    width: 100%;
+    padding: 12px;
+    background: #2c5364;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-container button:hover {
+    background: #1c3640;
+}
+
+/* ===== EXTRA LINKS ===== */
+.extra-links {
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.extra-links a {
+    font-size: 13px;
+    text-decoration: none;
+    color: #2c5364;
+}
+
+.extra-links a:hover {
+    text-decoration: underline;
+}
+
+/* ===== MESSAGES ===== */
+.error-msg {
+    margin-top: 15px;
+    text-align: center;
+    color: #d9534f;
+    font-size: 14px;
+}
+
+.success-msg {
+    margin-top: 15px;
+    text-align: center;
+    color: #28a745;
+    font-size: 14px;
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .auth-wrapper {
+        flex-direction: column;
+    }
+    .auth-left {
+        padding: 40px 20px;
+        min-height: auto;
+    }
+    .brand h1 {
+        font-size: 24px;
+    }
+    .brand p {
+        font-size: 14px;
+    }
+    .auth-right {
+        padding: 24px 16px;
+    }
+    .login-container {
+        max-width: 100%;
+    }
+    .login-container h2 {
+        font-size: 1.4rem;
+        margin-bottom: 20px;
+    }
+    .input-group input {
+        padding: 14px 12px;
+        font-size: 16px;
+    }
+    .extra-links {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+}
+@media (max-width: 480px) {
+    .auth-left {
+        padding: 30px 16px;
+    }
+    .auth-right {
+        padding: 20px 12px;
+    }
+    .login-container button {
+        padding: 14px;
+    }
+}
+    </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+    <!-- Left Branding Panel -->
+    <div class="auth-left">
+        <div class="brand">
+            <h1>SecureBank</h1>
+            <p>Fast. Secure. Reliable Banking.</p>
+        </div>
+    </div>
+
+    <!-- Right Login Panel -->
+    <div class="auth-right">
+        <div class="login-container">
+            <h2>Account Login</h2>
+
+            <form th:action="@{/login}" method="post">
+                <div class="input-group">
+                    <input type="email" name="username" required />
+                    <label>Email Address</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" name="password" required />
+                    <label>Password</label>
+                </div>
+
+                <button type="submit">Login Securely</button>
+            </form>
+
+            <div class="extra-links">
+                <a href="#">Forgot Password?</a>
+                <a th:href="@{/register}">Create Account</a>
+            </div>
+
+            <p th:if="${message}" class="success-msg" th:text="${message}"></p>
+
+            <p th:if="${param.error}" class="error-msg">
+                Invalid email or password.
+            </p>
+
+            <p th:if="${param.logout}" class="success-msg">
+                You have been logged out successfully.
+            </p>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

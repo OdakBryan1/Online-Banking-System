@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer Support - Online Banking</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <style>
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            padding: 30px;
+            color: #333;
+        }
+
+        /* ===== WRAPPER ===== */
+        .support-wrapper {
+            max-width: 900px;
+            margin: auto;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        /* ===== HEADER ===== */
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 15px;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c5364;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e3ff;
+        }
+
+        /* ===== CONTACT METHODS ===== */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .contact-item {
+            background: linear-gradient(135deg, #f8f9ff, #e8eaf6);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .contact-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background: #2c5364;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            color: white;
+            font-size: 20px;
+        }
+
+        .contact-item h3 {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .contact-item p {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .contact-item a {
+            color: #0d6efd;
+            text-decoration: none;
+        }
+
+        .contact-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== SUPPORT FORM ===== */
+        .support-form {
+            display: grid;
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2c5364;
+            box-shadow: 0 0 0 3px rgba(44, 83, 100, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: #2c5364;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 5px;
+        }
+
+        .submit-btn:hover {
+            background: #1c3640;
+            transform: translateY(-2px);
+        }
+
+        /* ===== FAQ SECTION ===== */
+        .faq-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px 18px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2c5364;
+        }
+
+        .faq-question {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2c5364;
+            margin-bottom: 8px;
+        }
+
+        .faq-answer {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* ===== ALERT MESSAGES ===== */
+        .alert {
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* ===== BACK LINK ===== */
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #e2e3ff;
+        }
+
+        /* ===== RESPONSE TIME ===== */
+        .response-info {
+            background: #e8f4fd;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #0d6efd;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== QUICK ACTIONS ===== */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .quick-action-btn {
+            display: block;
+            background: #2c5364;
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .quick-action-btn:hover {
+            background: #1c3640;
+            transform: translateY(-2px);
+        }
+
+        /* ===== ANIMATION ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .page-header h1 {
+                font-size: 22px;
+            }
+            
+            .card {
+                padding: 18px;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="support-wrapper">
+
+    <!-- BACK LINK -->
+    <a th:href="@{/dashboard/customer}" class="back-link">
+        ← Back to My Dashboard
+    </a>
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1>Customer Support Center</h1>
+        <p>We're here to help you with all your banking needs</p>
+    </div>
+
+    <!-- ALERT MESSAGES -->
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span th:text="${successMessage}"></span>
+    </div>
+    
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- RESPONSE TIME INFO -->
+    <div class="response-info">
+        <span>⏱️</span>
+        <span>Average response time: Within 24 hours during business days</span>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="card">
+        <div class="card-title">Quick Actions</div>
+        <div class="quick-actions">
+            <a th:href="@{/transfer}" class="quick-action-btn">Send Money</a>
+            <a th:href="@{/withdraw}" class="quick-action-btn">Withdraw Cash</a>
+            <a th:href="@{/airtime}" class="quick-action-btn">Buy Airtime</a>
+            <a th:href="@{/loans}" class="quick-action-btn">Apply for Loan</a>
+        </div>
+    </div>
+
+    <!-- CONTACT METHODS -->
+    <div class="card">
+        <div class="card-title">Contact Us</div>
+        
+        <div class="contact-grid">
+            <div class="contact-item">
+                <div class="contact-icon">📧</div>
+                <h3>Email Support</h3>
+                <p><a href="mailto:customersupport@onlinebanking.com">customersupport@onlinebanking.com</a></p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">📞</div>
+                <h3>Customer Hotline</h3>
+                <p><a href="tel:+254700111111">+254 700 111 111</a></p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">💬</div>
+                <h3>Live Chat</h3>
+                <p>Available 24/7</p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">🏢</div>
+                <h3>Branch Locator</h3>
+                <p>Find nearest branch</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUPPORT FORM -->
+    <div class="card">
+        <div class="card-title">Submit a Support Request</div>
+        
+        <form th:action="@{/customer/support}" method="post" class="support-form">
+            <div class="form-group">
+                <label for="subject">What can we help you with? *</label>
+                <select id="subject" name="subject" required>
+                    <option value="">Select a topic...</option>
+                    <option value="transfer_issue">Transfer Issue</option>
+                    <option value="withdrawal_issue">Withdrawal Issue</option>
+                    <option value="balance_inquiry">Balance Inquiry</option>
+                    <option value="account_issue">Account Issue</option>
+                    <option value="loan_inquiry">Loan Inquiry</option>
+                    <option value="savings_query">Savings Query</option>
+                    <option value="airtime_purchase">Airtime Purchase</option>
+                    <option value="fraud_concern">Fraud Concern</option>
+                    <option value="general_inquiry">General Inquiry</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority Level</label>
+                <select id="priority" name="priority">
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Describe your issue *</label>
+                <textarea id="message" name="message" placeholder="Please provide as much detail as possible..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="referenceCode">Transaction Reference (Optional)</label>
+                <input type="text" id="referenceCode" name="referenceCode" placeholder="e.g., TXN-123456789">
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Request</button>
+        </form>
+    </div>
+
+    <!-- FAQ SECTION -->
+    <div class="card">
+        <div class="card-title">Frequently Asked Questions</div>
+
+        <div class="faq-item">
+            <div class="faq-question">How do I send money to another account?</div>
+            <div class="faq-answer">
+                Navigate to the Transfer section from your dashboard, enter the recipient's account number and amount, then confirm the transaction with your password.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">How do I withdraw cash from my account?</div>
+            <div class="faq-answer">
+                Use the Withdraw option on your dashboard to request a cash withdrawal. You can collect the cash from any of our partner agents or visit a branch.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">How do I apply for a loan?</div>
+            <div class="faq-answer">
+                Go to the Loans section on your dashboard to view available loan options and check your eligibility. Follow the application process to submit your request.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">What are the transfer limits?</div>
+            <div class="faq-answer">
+                Daily transfer limits vary based on your account type. Log in to your dashboard to view your specific limits. You can request a limit increase through support.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">Is my account secure?</div>
+            <div class="faq-answer">
+                Yes, we use industry-standard encryption and security measures to protect your account. Never share your password with anyone and report any suspicious activity immediately.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">How do I update my profile information?</div>
+            <div class="faq-answer">
+                Visit the Profile section on your dashboard to update your personal information, phone number, and email address. Some changes may require verification.
+            </div>
+        </div>
+    </div>
+
+    <!-- SECURITY TIPS -->
+    <div class="card">
+        <div class="card-title">🔒 Security Tips</div>
+        
+        <div class="faq-item" style="border-left-color: #28a745;">
+            <div class="faq-question">Protect Your Account</div>
+            <div class="faq-answer">
+                • Never share your password or PIN with anyone<br>
+                • Enable notifications for all transactions<br>
+                • Review your account activity regularly<br>
+                • Report suspicious messages or calls immediately<br>
+                • Use a strong, unique password
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

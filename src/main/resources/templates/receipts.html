@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Receipts</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        /* ===== RESET ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        h2 { text-align: center; margin-bottom: 25px; color: #2c5364; }
+
+        .table-wrapper { width: 100%; overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        thead { background: #2c5364; color: white; }
+        th, td { padding: 12px 10px; font-size: 14px; text-align: left; }
+        th { font-weight: 600; }
+
+        tbody tr { border-bottom: 1px solid #eee; transition: 0.3s; }
+        tbody tr:hover { background: #f4f7fa; }
+
+        .amount { font-weight: 600; }
+        .amount.DEPOSIT { color: #28a745; }
+        .amount.WITHDRAW, .amount.TRANSFER { color: #dc3545; }
+        .amount.AIRTIME { color: #007bff; }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge.SUCCESS { background: #d4edda; color: #155724; }
+        .badge.PENDING { background: #fff3cd; color: #856404; }
+        .badge.FAILED { background: #f8d7da; color: #721c24; }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+            font-size: 16px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 18px;
+            background: #2c5364;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .back-btn:hover { background: #1c3640; }
+
+        @media (max-width: 768px) {
+            .container { 
+                padding: 20px 16px; 
+                margin: 10px;
+                border-radius: 10px;
+            }
+            h2 { font-size: 1.3rem; margin-bottom: 16px; }
+            .table-wrapper {
+                margin-left: -16px;
+                margin-right: -16px;
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+            table { font-size: 12px; min-width: 600px; }
+            th, td { padding: 8px 6px; }
+            .badge { padding: 4px 8px; font-size: 10px; }
+            .download-btn { padding: 4px 8px; font-size: 11px; }
+            form[method="get"] {
+                flex-direction: column;
+            }
+            form[method="get"] input,
+            form[method="get"] select,
+            form[method="get"] button {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container { 
+                padding: 16px 12px; 
+                margin: 8px;
+            }
+            h2 { font-size: 1.1rem; }
+            table { font-size: 11px; min-width: 500px; }
+            th, td { padding: 6px 4px; }
+            .back-btn {
+                display: block;
+                text-align: center;
+                width: 100%;
+                margin-top: 12px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .text-success {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-weight: 600;
+}
+
+.download-btn {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #2c5364;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 12px;
+    transition: 0.3s;
+}
+.download-btn:hover {
+    background: #1c3640;
+}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>My Transaction Receipts</h2>
+
+    <form method="get" th:action="@{/receipts}" style="margin-bottom:20px; display:flex; flex-wrap:wrap; gap:10px;">
+
+    <input type="text" name="keyword" placeholder="Search reference / name"
+           th:value="${param.keyword}"
+           style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+
+    <select name="type" style="padding:8px; border-radius:6px;">
+        <option value="">All Types</option>
+        <option value="DEPOSIT" th:selected="${param.type == 'DEPOSIT'}">Deposit</option>
+        <option value="WITHDRAW" th:selected="${param.type == 'WITHDRAW'}">Withdraw</option>
+        <option value="TRANSFER" th:selected="${param.type == 'TRANSFER'}">Transfer Sent</option>
+        <option value="RECEIVED" th:selected="${param.type == 'RECEIVED'}">Received</option>
+        <option value="AIRTIME" th:selected="${param.type == 'AIRTIME'}">Airtime</option>
+        <option value="SAVE" th:selected="${param.type == 'SAVE'}">Save</option>
+    </select>
+
+    <select name="status" style="padding:8px; border-radius:6px;">
+        <option value="">All Status</option>
+        <option value="SUCCESS" th:selected="${param.status == 'SUCCESS'}">Success</option>
+        <option value="PENDING" th:selected="${param.status == 'PENDING'}">Pending</option>
+        <option value="FAILED" th:selected="${param.status == 'FAILED'}">Failed</option>
+    </select>
+
+    <input type="date" name="startDate" th:value="${param.startDate}"
+           style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+
+    <input type="date" name="endDate" th:value="${param.endDate}"
+           style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+
+    <button type="submit"
+            style="padding:8px 16px; background:#2c5364; color:white; border:none; border-radius:6px;">
+        Search
+    </button>
+
+    
+    <a th:href="@{/dashboard/customer}" class="back-btn">← Back to Dashboard</a>
+
+
+</form>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Amount (KES)</th>
+                    <th>Status</th>
+                    <th>Reference</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Agent</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+<tr th:each="tx : ${transactions}">
+
+    <!-- DATE -->
+    <td th:text="${#temporals.format(tx.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+
+    <!-- TYPE -->
+    <td>
+        <span th:switch="${tx.type.name()}">
+            <span th:case="'RECEIVED'">Received</span>
+            <span th:case="'TRANSFER'">Transfer Sent</span>
+            <span th:case="'DEPOSIT'">Deposit</span>
+            <span th:case="'WITHDRAW'">Withdraw</span>
+            <span th:case="'AIRTIME'">Airtime</span>
+            <span th:case="'SAVE'">Savings</span>
+            <span th:case="'SAVINGS_DEPOSIT'">Savings Deposit</span>
+            <span th:case="'SAVINGS_WITHDRAW'">Savings Withdraw</span>
+            <span th:case="'SAVINGS_INTEREST'">Interest</span>
+            <span th:case="'PAYMENT'">Payment</span>
+            <span th:case="'BILL'">Bill</span>
+            <span th:case="*" th:text="${tx.type}"></span>
+        </span>
+    </td>
+
+    <!-- AMOUNT -->
+    <td th:classappend="${tx.type.name() == 'RECEIVED' || tx.type.name() == 'DEPOSIT' || tx.type.name() == 'SAVINGS_DEPOSIT' ? 'text-success' :
+                    (tx.type.name() == 'TRANSFER' || tx.type.name() == 'WITHDRAW' || tx.type.name() == 'AIRTIME' || tx.type.name() == 'SAVINGS_WITHDRAW' ? 'text-danger' : '')}">
+                    
+        <span th:text="${tx.type.name() == 'RECEIVED' || tx.type.name() == 'DEPOSIT' || tx.type.name() == 'SAVINGS_DEPOSIT' ? '+ ' + tx.amount :
+                (tx.type.name() == 'TRANSFER' || tx.type.name() == 'WITHDRAW' || tx.type.name() == 'AIRTIME' || tx.type.name() == 'SAVINGS_WITHDRAW' ? '- ' + tx.amount :
+                tx.amount)}">
+</span>
+    </td>
+
+    <!-- STATUS -->
+    <td>
+        <span class="badge"
+              th:text="${tx.status}"
+              th:classappend="${' ' + tx.status}">
+        </span>
+    </td>
+
+    <!-- REFERENCE -->
+    <td th:text="${tx.referenceCode}"></td>
+
+    <!-- SENDER -->
+    <td th:text="${tx.senderUser != null 
+        ? tx.senderUser.fullName + ' (' + tx.senderAccount + ')' 
+        : tx.senderAccount}">
+    </td>
+
+    <!-- RECEIVER -->
+    <td th:text="${tx.receiverUser != null 
+        ? tx.receiverUser.fullName + ' (' + tx.receiverAccount + ')' 
+        : tx.receiverAccount}">
+    </td>
+
+    <!-- AGENT -->
+    <td th:text="${tx.agent != null ? tx.agent.fullName : 'N/A'}"></td>
+
+    <!-- ACTION -->
+    <td>
+        <a th:href="@{/receipt/download/{id}(id=${tx.id})}" class="download-btn" target="_blank">Download</a>
+    </td>
+
+</tr>
+</tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(transactions)}">
+        No transactions found.
+    </div>
+</div>
+
+</body>
+</html>

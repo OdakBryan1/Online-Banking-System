@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Create Account - Secure</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        /* ============================= */
+/* GLOBAL RESET */
+/* ============================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    min-height: 100vh;
+}
+
+/* ============================= */
+/* AUTH WRAPPER (LOGIN + REGISTER) */
+/* ============================= */
+.auth-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ============================= */
+/* LEFT BRAND PANEL */
+/* ============================= */
+.auth-left {
+    flex: 1;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+}
+
+.auth-left .brand {
+    text-align: center;
+}
+
+.auth-left h1 {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.auth-left p {
+    font-size: 16px;
+    opacity: 0.85;
+}
+
+/* ============================= */
+/* RIGHT FORM PANEL */
+/* ============================= */
+.auth-right {
+    flex: 1;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+}
+
+/* ============================= */
+/* LOGIN & REGISTER CONTAINER */
+/* ============================= */
+.login-container,
+.register-container {
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-container h2,
+.register-container h2 {
+    margin-bottom: 30px;
+    text-align: center;
+    color: #2c5364;
+}
+
+/* ============================= */
+/* INPUT GROUP */
+/* ============================= */
+.input-group {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    background: none;
+}
+
+.input-group label {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    color: #888;
+    font-size: 14px;
+    pointer-events: none;
+    transition: 0.3s ease;
+    background: white;
+    padding: 0 5px;
+}
+
+/* Floating effect */
+.input-group input:focus + label,
+.input-group input:valid + label {
+    top: -8px;
+    font-size: 12px;
+    color: #2c5364;
+}
+
+/* Focus border */
+.input-group input:focus {
+    border-color: #2c5364;
+}
+
+/* ============================= */
+/* BUTTONS */
+/* ============================= */
+button {
+    width: 100%;
+    padding: 12px;
+    background: #2c5364;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: #1c3640;
+}
+
+/* ============================= */
+/* EXTRA LINKS */
+/* ============================= */
+.extra-links {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.extra-links a {
+    text-decoration: none;
+    color: #2c5364;
+    font-size: 14px;
+}
+
+.extra-links a:hover {
+    text-decoration: underline;
+}
+
+/* ============================= */
+/* MESSAGES */
+/* ============================= */
+.success-msg {
+    margin-top: 15px;
+    padding: 10px;
+    background: #d4edda;
+    color: #155724;
+    border-radius: 6px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.error-msg {
+    margin-top: 15px;
+    padding: 10px;
+    background: #f8d7da;
+    color: #721c24;
+    border-radius: 6px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* ============================= */
+/* DASHBOARD STYLING */
+/* ============================= */
+.dashboard-container {
+    max-width: 900px;
+    margin: 50px auto;
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.dashboard-container h2 {
+    margin-bottom: 20px;
+    color: #2c5364;
+}
+
+.dashboard-container .info {
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.dashboard-container a {
+    color: #2c5364;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.dashboard-container a:hover {
+    text-decoration: underline;
+}
+
+.logout-button {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #dc3545;
+    color: white !important;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.logout-button:hover {
+    background: #b02a37;
+}
+
+/* ============================= */
+/* MOBILE RESPONSIVE */
+/* ============================= */
+@media (max-width: 768px) {
+    .auth-wrapper {
+        flex-direction: column;
+    }
+    .auth-left {
+        min-height: auto;
+        padding: 30px 20px;
+    }
+    .auth-left h1 {
+        font-size: 24px;
+    }
+    .auth-left p {
+        font-size: 14px;
+    }
+    .auth-right {
+        padding: 24px 16px;
+    }
+    .register-container {
+        max-width: 100%;
+    }
+    .register-container h2 {
+        font-size: 1.4rem;
+        margin-bottom: 20px;
+    }
+    .input-group input {
+        padding: 14px 12px;
+        font-size: 16px;
+    }
+    .dashboard-container {
+        margin: 16px;
+        padding: 20px;
+    }
+}
+@media (max-width: 480px) {
+    .auth-left {
+        padding: 24px 16px;
+    }
+    .auth-right {
+        padding: 20px 12px;
+    }
+    button {
+        padding: 14px;
+    }
+    .dashboard-container {
+        margin: 8px;
+        padding: 16px;
+    }
+}
+    </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+    <!-- Left Branding Panel -->
+    <div class="auth-left">
+        <div class="brand">
+            <h1>SecureBank</h1>
+            <p>Open your account in minutes.</p>
+        </div>
+    </div>
+
+    <!-- Right Register Panel -->
+    <div class="auth-right">
+        <div class="register-container">
+
+            <h2>Create Account</h2>
+
+            <form th:action="@{/register}" th:object="${user}" method="post">
+
+                <div class="input-group">
+                    <input type="text" th:field="*{fullName}" required />
+                    <label>Full Name</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" th:field="*{email}" required />
+                    <label>Email Address</label>
+                </div>
+
+                <div class="input-group">
+                <input type="text" th:field="*{nationalId}" placeholder="National ID" required/>
+                <label>National ID</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" th:field="*{phone}" />
+                    <label>Phone Number</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" th:field="*{pin}" placeholder="PIN" required/>
+                    <label>PIN</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" th:field="*{passwordHash}" required />
+                    <label>Create Password</label>
+                </div>
+
+                <button type="submit">Create Account</button>
+
+            </form>
+
+            <div class="extra-links">
+                <a th:href="@{/login}">Already have an account? Login</a>
+            </div>
+
+            <p th:if="${message}" class="success-msg" th:text="${message}"></p>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

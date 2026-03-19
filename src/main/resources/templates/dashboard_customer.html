@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+        /* ================= RESET ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ================= CONTAINER ================= */
+        .dashboard-wrapper {
+            max-width: 1000px;
+            margin: auto;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        /* ================= HEADER ================= */
+        .dashboard-header {
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .dashboard-header p {
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        /* ================= CARDS ================= */
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* ================= BALANCE CARD ================= */
+        .balance-card {
+            background: linear-gradient(135deg, #2c5364, #203a43);
+            color: white;
+        }
+
+        .balance-card h3 {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .balance-card h1 {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        /* ================= ACCOUNT INFO ================= */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-row strong {
+            color: #555;
+        }
+
+        /* ================= ACTION BUTTONS ================= */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            background: #2c5364;
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #1c3640;
+        }
+
+        /* ================= LOGOUT ================= */
+        .logout-btn {
+            display: block;
+            text-align: center;
+            background: #d9534f;
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #b52b27;
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            .dashboard-wrapper {
+                padding: 0;
+            }
+            .dashboard-header {
+                margin-bottom: 16px;
+            }
+            .dashboard-header h2 {
+                font-size: 20px;
+            }
+            .dashboard-header p {
+                font-size: 13px;
+            }
+            .card {
+                padding: 16px;
+                margin-bottom: 12px;
+                border-radius: 10px;
+            }
+            .balance-card h1 {
+                font-size: 24px;
+            }
+            .actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .action-btn {
+                padding: 14px 10px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            .dashboard-header h2 {
+                font-size: 18px;
+            }
+            .card {
+                padding: 14px;
+                margin-bottom: 10px;
+            }
+            .balance-card h3 {
+                font-size: 12px;
+            }
+            .balance-card h1 {
+                font-size: 20px;
+            }
+            .info-row {
+                flex-direction: column;
+                gap: 4px;
+            }
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+            .action-btn {
+                padding: 12px;
+            }
+            .logout-btn {
+                padding: 14px;
+                margin-top: 8px;
+            }
+        }
+
+        /* ================= ANIMATION ================= */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-wrapper">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+       <h2>
+    Welcome back,
+    <span th:text="${user != null ? user.fullName : 'User'}"></span></h2> 
+    <p>Your personal banking overview</p>
+    </div>
+
+    <!-- BALANCE CARD -->
+    <div class="card balance-card">
+        <h3>Available Balance</h3>
+        <h1>
+    KES:
+    <span th:text="${#numbers.formatDecimal(user.balance,1,'COMMA',2,'POINT')}"></span>
+</h1>
+    </div>
+
+    <!-- ACCOUNT INFO -->
+    <div class="card">
+        <div class="info-row">
+            <strong>Account Number:</strong>
+           <span th:text="${user != null ? user.accountNumber : ''}">ACXXXXXX</span>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="card">
+        <div class="actions-grid">
+            <a th:href="@{/receipts}" class="action-btn">Receipts</a>
+            <a th:href="@{/transfer}" class="action-btn">Transfer</a>
+            <!-- <a th:href="@{/deposit}" class="action-btn">Deposit</a> -->
+            <a th:href="@{/withdraw}" class="action-btn">Withdraw</a>
+           <!-- <a th:href="@{/payments}" class="action-btn">Payments</a> -->
+            <a th:href="@{/savings}" class="action-btn">Savings</a>
+            <a th:href="@{/loans}" class="action-btn">Loans</a>
+            <a th:href="@{/airtime}" class="action-btn">Buy Airtime</a>
+            <a th:href="@{/profile}" class="action-btn">Profile</a>
+            <a th:href="@{/user/support}" class="action-btn">Support</a>
+        </div>
+    </div>
+
+    <!-- LOGOUT -->
+    <a class="logout-btn" th:href="@{/logout}">Logout</a>
+
+</div>
+
+</body>
+</html>

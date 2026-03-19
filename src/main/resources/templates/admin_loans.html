@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Admin – Loans</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Segoe UI,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;}
+.sidebar{width:240px;background:#1e293b;min-height:100vh;padding:24px 0;flex-shrink:0;}
+.sidebar .brand{padding:0 24px 24px;font-size:1.2rem;font-weight:700;color:#38bdf8;border-bottom:1px solid #334155;}
+.sidebar nav{margin-top:16px;}
+.sidebar nav a{display:flex;align-items:center;gap:10px;padding:12px 24px;color:#94a3b8;text-decoration:none;font-size:0.9rem;transition:all .2s;}
+.sidebar nav a:hover,.sidebar nav a.active{background:#0f172a;color:#38bdf8;border-left:3px solid #38bdf8;}
+.sidebar nav a span.icon{font-size:1.1rem;}
+.main{flex:1;padding:32px;overflow-x:auto;}
+.page-title{font-size:1.6rem;font-weight:700;margin-bottom:6px;}
+.page-sub{color:#64748b;margin-bottom:28px;font-size:0.9rem;}
+.card{background:#1e293b;border-radius:12px;padding:24px;border:1px solid #334155;}
+table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+thead th{background:#0f172a;color:#64748b;padding:10px 14px;text-align:left;font-weight:600;text-transform:uppercase;font-size:0.75rem;letter-spacing:.05em;}
+tbody tr:hover{background:#0f172a;}
+td{padding:10px 14px;border-bottom:1px solid #334155;color:#cbd5e1;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;}
+.badge-pending{background:#78350f;color:#fb923c;}
+.badge-approved{background:#14532d;color:#4ade80;}
+.badge-rejected{background:#7f1d1d;color:#f87171;}
+.btn{padding:6px 14px;border:none;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:600;transition:background .2s;margin-right:4px;}
+.btn-success{background:#16a34a;color:white;}
+.btn-success:hover{background:#15803d;}
+.btn-danger{background:#dc2626;color:white;}
+.btn-danger:hover{background:#b91c1c;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand">&#127968; Admin Panel</div>
+  <nav>
+    <a th:href="@{/admin/dashboard}"><span class="icon">&#128200;</span> Dashboard</a>
+    <a th:href="@{/admin/users}"><span class="icon">&#128101;</span> Users</a>
+    <a th:href="@{/admin/loans}" class="active"><span class="icon">&#128176;</span> Loans</a>
+    <a th:href="@{/admin/transactions}"><span class="icon">&#128260;</span> Transactions</a>
+    <a th:href="@{/admin/agents/deposit}"><span class="icon">&#128176;</span> Agent Deposit</a>
+    <a th:href="@{/logout}"><span class="icon">&#128682;</span> Logout</a>
+  </nav>
+</div>
+
+<div class="main">
+  <div class="page-title">&#128176; All Loans</div>
+  <div class="page-sub" th:text="${#lists.size(loans)} + ' loans total'">0 loans</div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Email</th>
+          <th>Account No.</th>
+          <th>Amount (KES)</th>
+          <th>Interest Rate</th>
+          <th>Duration</th>
+          <th>Status</th>
+          <th>Applied On</th>
+          <th>Penalty (KES)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="loan : ${loans}">
+          <td th:text="${loan.id}">—</td>
+          <td th:text="${loan.user != null ? loan.user.fullName : '—'}">—</td>
+          <td th:text="${loan.user != null ? loan.user.email : '—'}">—</td>
+          <td th:text="${loan.user != null ? loan.user.accountNumber : '—'}">—</td>
+          <td th:text="${#numbers.formatDecimal(loan.amount,1,'COMMA',2,'POINT')}">0.00</td>
+          <td th:text="${#numbers.formatDecimal(loan.interestRate.multiply(100),1,2)} + '% p.a.'">0%</td>
+          <td th:text="${loan.durationMonths} + ' months'">0 months</td>
+          <td>
+            <span class="badge"
+                  th:text="${loan.status}"
+                  th:classappend="'badge-' + ${loan.status.toLowerCase()}">—</span>
+          </td>
+          <td th:text="${loan.createdAt != null ? #temporals.format(loan.createdAt,'dd MMM yyyy') : '—'}">—</td>
+          <td th:text="${loan.penaltyAmount != null and loan.penaltyAmount.compareTo(0) > 0 ? #numbers.formatDecimal(loan.penaltyAmount,1,'COMMA',2,'POINT') : '—'}"
+              th:style="${loan.penaltyAmount != null and loan.penaltyAmount.compareTo(0) > 0 ? 'color:#f87171;font-weight:600;' : ''}">—</td>
+          <td>
+            <form th:if="${loan.status == 'PENDING'}"
+                  th:action="@{/admin/loans/{id}/approve(id=${loan.id})}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-success">&#10003; Approve</button>
+            </form>
+            <form th:if="${loan.status == 'PENDING'}"
+                  th:action="@{/admin/loans/{id}/reject(id=${loan.id})}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-danger">&#10007; Reject</button>
+            </form>
+            <span th:if="${loan.status != 'PENDING'}" style="color:#64748b;font-size:0.8rem;">—</span>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(loans)}">
+          <td colspan="10" style="text-align:center;color:#64748b;padding:24px;">No loans found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

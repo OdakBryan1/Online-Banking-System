@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Withdraw</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: #ffffff;
+            padding: 35px 30px;
+            border-radius: 14px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        /* ===== HEADER ===== */
+        .container h2 {
+            text-align: center;
+            color: #2c5364;
+            margin-bottom: 25px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        /* ===== INPUT GROUP ===== */
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 6px rgba(0,123,255,0.3);
+        }
+
+        .input-group label {
+            position: absolute;
+            top: -8px;
+            left: 12px;
+            background: #fff;
+            padding: 0 5px;
+            font-size: 12px;
+            color: #555;
+        }
+
+        /* ===== BUTTON ===== */
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #dc3545;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #b02a37;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        /* ===== MESSAGE ===== */
+        .container p {
+            margin-top: 15px;
+            font-size: 14px;
+            text-align: center;
+            color: #28a745;
+        }
+
+        .container p.error {
+            color: #d9534f;
+        }
+
+        /* ===== BACK LINK ===== */
+        .container a {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #2c5364;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .container a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+                align-items: flex-start;
+                padding-top: 20px;
+            }
+            .container {
+                padding: 24px 20px;
+                margin: 0;
+                border-radius: 12px;
+            }
+            .container h2 {
+                font-size: 1.3rem;
+                margin-bottom: 20px;
+            }
+            .input-group input {
+                padding: 16px 12px;
+                font-size: 16px;
+            }
+            .balance-box {
+                padding: 14px;
+                font-size: 13px;
+            }
+            button {
+                padding: 14px;
+                font-size: 15px;
+            }
+            .modal-content {
+                padding: 24px 20px;
+                margin: 16px;
+            }
+            .receipt-card {
+                padding: 24px 20px;
+                margin: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 20px 16px;
+            }
+            .container h2 {
+                font-size: 1.2rem;
+                margin-bottom: 16px;
+            }
+            .input-group input {
+                padding: 14px 10px;
+                font-size: 16px;
+            }
+            button {
+                padding: 12px;
+            }
+            .modal-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .modal-buttons button {
+                width: 100%;
+            }
+            .container a {
+                margin-top: 16px;
+            }
+        }
+
+        /* ===== FADE IN ANIMATION ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .balance-box {
+    background: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    text-align: center;
+}
+.balance-box strong {
+    color: #28a745;
+}
+
+
+/* ===== RECEIPT OVERLAY ===== */
+.receipt-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* ===== RECEIPT CARD ===== */
+.receipt-card {
+    background: white;
+    width: 95%;
+    max-width: 380px;
+    padding: 30px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    animation: slideUp 0.3s ease;
+}
+
+/* Success Icon */
+.receipt-icon {
+    background: #28a745;
+    color: white;
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    font-size: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Title */
+.receipt-card h3 {
+    color: #2c5364;
+    margin-bottom: 15px;
+}
+
+/* Receipt Details */
+.receipt-details {
+    font-size: 14px;
+    margin-bottom: 20px;
+    color: #444;
+}
+
+/* Close Button */
+#receiptCloseBtn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #2c5364;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#receiptCloseBtn:hover {
+    background: #203a43;
+}
+
+/* ===== MODAL OVERLAY ===== */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.3s ease-in-out;
+    z-index: 1000;
+}
+
+/* ===== MODAL BOX ===== */
+.modal-content {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 14px;
+    width: 95%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    animation: slideUp 0.3s ease;
+}
+
+/* Modal Title */
+.modal-content h3 {
+    color: #2c5364;
+    margin-bottom: 10px;
+}
+
+/* Modal Text */
+.modal-content p {
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+/* PIN input */
+#pinInput {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+    outline: none;
+    text-align: center;
+    font-size: 15px;
+}
+
+#pinInput:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 6px rgba(0,123,255,0.3);
+}
+
+/* Buttons */
+.modal-buttons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.modal-buttons button {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* Cancel button */
+#cancelBtn {
+    background: #6c757d;
+    color: white;
+}
+
+#cancelBtn:hover {
+    background: #5a6268;
+}
+
+/* Confirm button */
+#confirmBtn {
+    background: #28a745;
+    color: white;
+}
+
+#confirmBtn:hover {
+    background: #218838;
+}
+
+/* Animation */
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Withdraw Funds</h2>
+    <div class="balance-box">
+    Available Balance:
+    <strong>KES <span th:text="${balance}">0.00</span></strong>
+</div>
+
+    <form id="withdrawForm" th:action="@{/withdraw}" method="post">    <div class="input-group">
+            <input type="number" name="amount" min="1" step="0.01" required />
+            <label>Amount</label>
+        </div>
+
+         <input type="hidden" name="pin" id="hiddenPin">
+
+        <button type="submit" id="withdrawBtn">
+            <span id="btnText">Withdraw</span>
+        </button>
+        <a th:href="@{/dashboard/customer}">← Back to Dashboard</a>
+    </form>
+
+    <div id="receiptPopup"
+     th:if="${message != null and message.contains('successful')}"
+     class="receipt-overlay">
+
+    <div id="receiptPopup"
+     th:if="${message != null and message.contains('successful')}"
+     class="receipt-overlay">
+
+    <div class="receipt-card">
+        <div class="receipt-icon">✓</div>
+
+        <h3>Withdrawal Successful</h3>
+
+        <div class="receipt-details">
+            <p th:text="${message}"></p>
+
+            <p><strong>Reference:</strong>
+                <span th:text="${reference}"></span>
+            </p>
+
+            <p><strong>Remaining Balance:</strong>
+                KES <span th:text="${balance}"></span>
+            </p>
+
+            <p><strong>Date:</strong>
+                <span id="receiptDate"></span>
+            </p>
+        </div>
+
+        <button id="receiptCloseBtn">Close</button>
+    </div>
+</div>
+
+    
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirm Withdrawal</h3>
+        <p id="confirmText"></p>
+
+        <input type="password"
+       id="pinInput"
+       inputmode="numeric"
+       maxlength="4"
+       pattern="[0-9]*"
+       placeholder="Enter 4-digit PIN"
+       required />
+       
+       <div class="modal-buttons">
+            <button type="button" id="cancelBtn">Cancel</button>
+            <button type="button" id="confirmBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    const form = document.getElementById("withdrawForm");
+    const modal = document.getElementById("confirmModal");
+    const confirmText = document.getElementById("confirmText");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const pinInput = document.getElementById("pinInput");
+
+    form.addEventListener("submit", function(e){
+        e.preventDefault();
+
+        const amount = form.querySelector("input[name='amount']").value;
+
+        if(!amount || amount <= 0){
+            alert("Enter valid amount");
+            return;
+        }
+
+        confirmText.innerText =
+            "Are you sure you want to withdraw KES " + amount + "?";
+
+        modal.style.display = "flex";
+    });
+
+    confirmBtn.addEventListener("click", function () {
+
+    let pinValue = pinInput.value;
+
+    // Remove spaces
+    pinValue = pinValue.trim();
+
+    // Check if exactly 4 digits using regex
+    const pinRegex = /^[0-9]{4}$/;
+
+    if (!pinRegex.test(pinValue)) {
+        alert("Enter valid 4-digit PIN");
+        pinInput.focus();
+        return;
+    }
+
+    // Set hidden field
+    document.getElementById("hiddenPin").value = pinValue;
+
+    // Clear modal PIN field
+    pinInput.value = "";
+
+    // Close modal
+    modal.style.display = "none";
+
+    // Submit form
+    form.submit();
+});
+
+    cancelBtn.addEventListener("click", function(){
+        modal.style.display = "none";
+    });
+
+    function closeReceipt(){
+    const receipt = document.getElementById("receiptPopup");
+    if(receipt){
+        receipt.style.display = "none";
+    }
+}
+// Set current date
+const receiptDate = document.getElementById("receiptDate");
+if(receiptDate){
+    const now = new Date();
+    receiptDate.innerText = now.toLocaleString();
+}
+
+// Auto close receipt after 5 seconds
+const receiptPopup = document.getElementById("receiptPopup");
+if(receiptPopup){
+
+    // Auto close timer
+    setTimeout(() => {
+        receiptPopup.style.display = "none";
+    }, 50000);
+
+    // Manual close button
+    const receiptCloseBtn = document.getElementById("receiptCloseBtn");
+    receiptCloseBtn.addEventListener("click", function(){
+        receiptPopup.style.display = "none";
+    });
+}
+});
+</script>
+</body>
+</html>

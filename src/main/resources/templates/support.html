@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Agent Support</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <style>
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            padding: 30px;
+            color: #333;
+        }
+
+        /* ===== WRAPPER ===== */
+        .support-wrapper {
+            max-width: 900px;
+            margin: auto;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        /* ===== HEADER ===== */
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 15px;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c5364;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e3ff;
+        }
+
+        /* ===== CONTACT METHODS ===== */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .contact-item {
+            background: linear-gradient(135deg, #f8f9ff, #e8eaf6);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .contact-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background: #2c5364;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            color: white;
+            font-size: 20px;
+        }
+
+        .contact-item h3 {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .contact-item p {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .contact-item a {
+            color: #0d6efd;
+            text-decoration: none;
+        }
+
+        .contact-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== SUPPORT FORM ===== */
+        .support-form {
+            display: grid;
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2c5364;
+            box-shadow: 0 0 0 3px rgba(44, 83, 100, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: #2c5364;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 5px;
+        }
+
+        .submit-btn:hover {
+            background: #1c3640;
+            transform: translateY(-2px);
+        }
+
+        /* ===== FAQ SECTION ===== */
+        .faq-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px 18px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2c5364;
+        }
+
+        .faq-question {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2c5364;
+            margin-bottom: 8px;
+        }
+
+        .faq-answer {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* ===== ALERT MESSAGES ===== */
+        .alert {
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* ===== BACK LINK ===== */
+        .back-link {
+            display: inline-block;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #e2e3ff;
+        }
+
+        /* ===== RESPONSE TIME ===== */
+        .response-info {
+            background: #e8f4fd;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #0d6efd;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== ANIMATION ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .page-header h1 {
+                font-size: 22px;
+            }
+            
+            .card {
+                padding: 18px;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="support-wrapper">
+
+    <!-- BACK LINK -->
+    <a th:href="@{/dashboard/agent}" class="back-link">
+        ← Back to Agent Dashboard
+    </a>
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1>Agent Support Center</h1>
+        <p>We're here to help you with any questions or concerns</p>
+    </div>
+
+    <!-- ALERT MESSAGES -->
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span th:text="${successMessage}"></span>
+    </div>
+    
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- RESPONSE TIME INFO -->
+    <div class="response-info">
+        <span>⏱️</span>
+        <span>Average response time: Within 24 hours during business days</span>
+    </div>
+
+    <!-- CONTACT METHODS -->
+    <div class="card">
+        <div class="card-title">Contact Us</div>
+        
+        <div class="contact-grid">
+            <div class="contact-item">
+                <div class="contact-icon">📧</div>
+                <h3>Email Support</h3>
+                <p><a href="mailto:support@onlinebanking.com">support@onlinebanking.com</a></p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">📞</div>
+                <h3>Phone Hotline</h3>
+                <p><a href="tel:+254700000000">+254 700 000 000</a></p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">💬</div>
+                <h3>Live Chat</h3>
+                <p>Available 24/7</p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">🏢</div>
+                <h3>Office Hours</h3>
+                <p>Mon - Fri: 8:00 AM - 6:00 PM</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUPPORT FORM -->
+    <div class="card">
+        <div class="card-title">Submit a Support Ticket</div>
+        
+        <form th:action="@{/support}" method="post" class="support-form">
+            <div class="form-group">
+                <label for="subject">Subject *</label>
+                <select id="subject" name="subject" required>
+                    <option value="">Select a topic...</option>
+                    <option value="deposit_issue">Deposit Issue</option>
+                    <option value="withdrawal_issue">Withdrawal Issue</option>
+                    <option value="transaction_issue">Transaction Issue</option>
+                    <option value="account_problem">Account Problem</option>
+                    <option value="technical_issue">Technical Issue</option>
+                    <option value="profit_query">Profit Query</option>
+                    <option value="receipt_issue">Receipt Issue</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority Level</label>
+                <select id="priority" name="priority">
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message *</label>
+                <textarea id="message" name="message" placeholder="Please describe your issue in detail..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="referenceCode">Transaction Reference (Optional)</label>
+                <input type="text" id="referenceCode" name="referenceCode" placeholder="e.g., TXN-123456789">
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Ticket</button>
+        </form>
+    </div>
+
+    <!-- FAQ SECTION -->
+    <div class="card">
+        <div class="card-title">Frequently Asked Questions</div>
+
+        <div class="faq-item">
+            <div class="faq-question">How do I deposit funds to a customer's account?</div>
+            <div class="faq-answer">
+                Navigate to the Deposit section from your dashboard, enter the customer's phone number and amount, then confirm the transaction.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">How are my agent profits calculated?</div>
+            <div class="faq-answer">
+                Agent profits are calculated as a percentage of each transaction you process. View your profits breakdown in the Profits section of your dashboard.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">What should I do if a transaction fails?</div>
+            <div class="faq-answer">
+                First, check the transaction status in your receipts. If the issue persists, contact support with the transaction reference code for immediate assistance.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">How do I generate a receipt for a customer?</div>
+            <div class="faq-answer">
+                All transactions are automatically saved to your receipts. You can view, search, and download receipts from the Receipts section of your dashboard.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">What are your operating hours?</div>
+            <div class="faq-answer">
+                Our support team is available Monday through Friday, 8:00 AM to 6:00 PM. For urgent issues outside these hours, use our emergency hotline.
+            </div>
+        </div>
+    </div>
+
+    <!-- ADDITIONAL INFO -->
+    <div class="card">
+        <div class="card-title">Additional Resources</div>
+        
+        <div class="contact-grid">
+            <div class="contact-item">
+                <div class="contact-icon">📖</div>
+                <h3>Agent Manual</h3>
+                <p>Download our comprehensive agent guide</p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">📊</div>
+                <h3>Transaction Limits</h3>
+                <p>View daily and monthly transaction limits</p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">🔒</div>
+                <h3>Security Guidelines</h3>
+                <p>Best practices for secure transactions</p>
+            </div>
+
+            <div class="contact-item">
+                <div class="contact-icon">📝</div>
+                <h3>Terms of Service</h3>
+                <p>Read our agent terms and conditions</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

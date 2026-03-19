@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Admin – Users</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Segoe UI,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;}
+.sidebar{width:240px;background:#1e293b;min-height:100vh;padding:24px 0;flex-shrink:0;}
+.sidebar .brand{padding:0 24px 24px;font-size:1.2rem;font-weight:700;color:#38bdf8;border-bottom:1px solid #334155;}
+.sidebar nav{margin-top:16px;}
+.sidebar nav a{display:flex;align-items:center;gap:10px;padding:12px 24px;color:#94a3b8;text-decoration:none;font-size:0.9rem;transition:all .2s;}
+.sidebar nav a:hover,.sidebar nav a.active{background:#0f172a;color:#38bdf8;border-left:3px solid #38bdf8;}
+.sidebar nav a span.icon{font-size:1.1rem;}
+.main{flex:1;padding:32px;}
+.page-title{font-size:1.6rem;font-weight:700;margin-bottom:6px;}
+.page-sub{color:#64748b;margin-bottom:28px;font-size:0.9rem;}
+.card{background:#1e293b;border-radius:12px;padding:24px;border:1px solid #334155;}
+table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+thead th{background:#0f172a;color:#64748b;padding:10px 14px;text-align:left;font-weight:600;text-transform:uppercase;font-size:0.75rem;letter-spacing:.05em;}
+tbody tr:hover{background:#0f172a;}
+td{padding:10px 14px;border-bottom:1px solid #334155;color:#cbd5e1;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;}
+.badge-active{background:#14532d;color:#4ade80;}
+.badge-blocked{background:#7f1d1d;color:#f87171;}
+.badge-customer{background:#1e3a5f;color:#38bdf8;}
+.badge-agent{background:#3b1f5e;color:#c084fc;}
+.badge-admin{background:#78350f;color:#fb923c;}
+.btn{padding:6px 14px;border:none;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:600;transition:background .2s;}
+.btn-danger{background:#dc2626;color:white;}
+.btn-danger:hover{background:#b91c1c;}
+.btn-success{background:#16a34a;color:white;}
+.btn-success:hover{background:#15803d;}
+.btn-promote{background:#0369a1;color:white;}
+.btn-promote:hover{background:#075985;}
+.btn-demote{background:#92400e;color:white;}
+.btn-demote:hover{background:#78350f;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand">&#127968; Admin Panel</div>
+  <nav>
+    <a th:href="@{/admin/dashboard}"><span class="icon">&#128200;</span> Dashboard</a>
+    <a th:href="@{/admin/users}" class="active"><span class="icon">&#128101;</span> Users</a>
+    <a th:href="@{/admin/loans}"><span class="icon">&#128176;</span> Loans</a>
+    <a th:href="@{/admin/transactions}"><span class="icon">&#128260;</span> Transactions</a>
+    <a th:href="@{/admin/agents/deposit}"><span class="icon">&#128176;</span> Agent Deposit</a>
+    <a th:href="@{/logout}"><span class="icon">&#128682;</span> Logout</a>
+  </nav>
+</div>
+
+<div class="main">
+  <div class="page-title">&#128101; All Users</div>
+  <div class="page-sub" th:text="${#lists.size(users)} + ' users registered'">0 users registered</div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Account No.</th>
+          <th>National ID</th>
+          <th>Role</th>
+          <th>Balance (KES)</th>
+          <th>Savings (KES)</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${users}">
+          <td th:text="${u.id}">—</td>
+          <td th:text="${u.fullName}">—</td>
+          <td th:text="${u.email}">—</td>
+          <td th:text="${u.phone}">—</td>
+          <td th:text="${u.accountNumber}">—</td>
+          <td th:text="${u.nationalId}">—</td>
+          <td>
+            <span class="badge"
+                  th:text="${u.role}"
+                  th:classappend="'badge-' + ${u.role.toLowerCase()}">—</span>
+          </td>
+          <td th:text="${#numbers.formatDecimal(u.balance,1,'COMMA',2,'POINT')}">0.00</td>
+          <td th:text="${#numbers.formatDecimal(u.savingsBalance,1,'COMMA',2,'POINT')}">0.00</td>
+          <td>
+            <span class="badge"
+                  th:text="${u.status}"
+                  th:classappend="'badge-' + ${u.status.toLowerCase()}">—</span>
+          </td>
+          <td th:text="${u.createdAt != null ? #temporals.format(u.createdAt,'dd MMM yyyy') : '—'}">—</td>
+          <td>
+            <!-- Block / Unblock -->
+            <form th:if="${u.status == 'ACTIVE'}"
+                  th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-danger">Block</button>
+            </form>
+            <form th:if="${u.status == 'BLOCKED'}"
+                  th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-success">Unblock</button>
+            </form>
+            <!-- Promote to Agent / Demote to Customer -->
+            <form th:if="${u.role == 'CUSTOMER'}"
+                  th:action="@{/admin/users/{id}/promote-agent(id=${u.id})}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-promote">&#8593; Make Agent</button>
+            </form>
+            <form th:if="${u.role == 'AGENT'}"
+                  th:action="@{/admin/users/{id}/demote-customer(id=${u.id})}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-demote">&#8595; Revoke Agent</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(users)}">
+          <td colspan="12" style="text-align:center;color:#64748b;padding:24px;">No users found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

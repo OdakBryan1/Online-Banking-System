@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Agent Receipts</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        h2 { text-align: center; margin-bottom: 25px; color: #2c5364; }
+        .table-wrapper { width: 100%; overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        thead { background: #2c5364; color: white; }
+        th, td { padding: 12px 10px; font-size: 14px; text-align: left; }
+        th { font-weight: 600; }
+        tbody tr { border-bottom: 1px solid #eee; transition: 0.3s; }
+        tbody tr:hover { background: #f4f7fa; }
+        .amount { font-weight: 600; }
+        .amount.DEPOSIT { color: #28a745; }
+        .amount.RECEIVED { color: #28a745; }
+        .amount.WITHDRAW, .amount.TRANSFER { color: #dc3545; }
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge.SUCCESS { background: #d4edda; color: #155724; }
+        .badge.PENDING { background: #fff3cd; color: #856404; }
+        .badge.FAILED { background: #f8d7da; color: #721c24; }
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+            font-size: 16px;
+        }
+        .back-btn, .search-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #2c5364;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .back-btn:hover, .search-btn:hover { background: #1c3640; }
+        .search-form {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .search-form input, .search-form select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        .text-success { color: #28a745; font-weight: 600; }
+        .text-danger { color: #dc3545; font-weight: 600; }
+        .download-btn {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #2c5364;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+        .download-btn:hover {
+            background: #1c3640;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Agent Transaction Receipts</h2>
+
+    <form method="get" th:action="@{/agent/receipts}" class="search-form">
+        <input type="text" name="keyword" placeholder="Search reference / customer name"
+               th:value="${param.keyword}"
+               style="padding:8px; border-radius:6px; border:1px solid #ccc; flex:1; min-width:200px;">
+
+        <select name="type" style="padding:8px; border-radius:6px;">
+            <option value="">All Types</option>
+            <option value="DEPOSIT" th:selected="${param.type == 'DEPOSIT'}">Deposit</option>
+            <option value="RECEIVED" th:selected="${param.type == 'RECEIVED'}">Received</option>
+        </select>
+
+        <select name="status" style="padding:8px; border-radius:6px;">
+            <option value="">All Status</option>
+            <option value="SUCCESS" th:selected="${param.status == 'SUCCESS'}">Success</option>
+            <option value="PENDING" th:selected="${param.status == 'PENDING'}">Pending</option>
+            <option value="FAILED" th:selected="${param.status == 'FAILED'}">Failed</option>
+        </select>
+
+        <input type="date" name="startDate" th:value="${param.startDate}"
+               style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+
+        <input type="date" name="endDate" th:value="${param.endDate}"
+               style="padding:8px; border-radius:6px; border:1px solid #ccc;">
+
+        <button type="submit" class="search-btn">Search</button>
+        <a th:href="@{/dashboard/agent}" class="back-btn">← Back to Dashboard</a>
+    </form>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Amount (KES)</th>
+                    <th>Commission</th>
+                    <th>Profit</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="txn : ${transactions}">
+                    <td th:text="${#temporals.format(txn.createdAt, 'dd MMM yyyy HH:mm')}">01-01-2026 12:00</td>
+                    <td th:text="${txn.referenceCode}">TXN-XXXX</td>
+                    <td th:text="${txn.user != null ? txn.user.fullName : 'N/A'}">Customer Name</td>
+                    <td>
+                        <span th:switch="${txn.type.name()}">
+                            <span th:case="'RECEIVED'">Received</span>
+                            <span th:case="'DEPOSIT'">Deposit</span>
+                            <span th:case="'TRANSFER'">Transfer</span>
+                            <span th:case="*" th:text="${txn.type}"></span>
+                        </span>
+                    </td>
+                    <td th:classappend="${txn.type.name() == 'DEPOSIT' || txn.type.name() == 'RECEIVED' ? 'text-success' : 'text-danger'}">
+                        <span th:text="${txn.type.name() == 'DEPOSIT' || txn.type.name() == 'RECEIVED' ? '+ ' + txn.amount : '- ' + txn.amount}"></span>
+                    </td>
+                    <td th:text="${txn.commission != null ? txn.commission : '0.00'}">0.00</td>
+                    <td th:text="${txn.profit != null ? txn.profit : '0.00'}">0.00</td>
+                    <td>
+                        <span class="badge" th:text="${txn.status}" th:classappend="${' ' + txn.status}">SUCCESS</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/receipt/download/{id}(id=${txn.id})}" class="download-btn" target="_blank">Download</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(transactions)}">
+        No transactions found.
+    </div>
+
+</div>
+
+</body>
+</html>

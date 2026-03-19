@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Confirm Transfer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body { font-family: "Segoe UI", Roboto, sans-serif; background:#f4f7fa; display:flex; justify-content:center; padding:20px; }
+        .container { width:100%; max-width:500px; background:#fff; padding:25px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.1);}
+        h2 { text-align:center; color:#2c5364; margin-bottom:20px;}
+        .details { margin-bottom:20px; font-size:14px; }
+        .details div { margin-bottom:10px; }
+        button { width:100%; padding:12px; background:#2c5364; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;}
+        button:hover { background:#1c3640; }
+        .back-btn { display:block; text-align:center; margin-top:15px; text-decoration:none; color:#2c5364; font-weight:600;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Confirm Transfer</h2>
+
+    <div class="details">
+        <div><strong>Recipient:</strong> <span th:text="${receiverName}">John Doe</span></div>
+        <div><strong>Account Number:</strong> <span th:text="${toAccount}">12345678</span></div>
+        <div><strong>Amount:</strong> KES <span th:text="${amount}">1000</span></div>
+    </div>
+
+    <form th:action="@{/payments/transfer/confirm}" method="post">
+        <input type="hidden" name="toAccount" th:value="${toAccount}" />
+        <input type="hidden" name="amount" th:value="${amount}" />
+        <button type="submit">Confirm Transfer</button>
+    </form>
+
+    <a th:href="@{/payments}" class="back-btn">← Cancel</a>
+</div>
+
+</body>
+</html>

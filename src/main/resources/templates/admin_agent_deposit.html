@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Deposit to Agent</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Segoe UI,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;}
+
+.sidebar{width:240px;background:#1e293b;min-height:100vh;padding:24px 0;flex-shrink:0;}
+.sidebar .brand{padding:0 24px 24px;font-size:1.2rem;font-weight:700;color:#38bdf8;border-bottom:1px solid #334155;}
+.sidebar nav{margin-top:16px;}
+.sidebar nav a{display:flex;align-items:center;gap:10px;padding:12px 24px;color:#94a3b8;text-decoration:none;font-size:0.9rem;transition:all .2s;}
+.sidebar nav a:hover,.sidebar nav a.active{background:#0f172a;color:#38bdf8;border-left:3px solid #38bdf8;}
+.sidebar nav a span.icon{font-size:1.1rem;}
+
+.main{flex:1;padding:32px;}
+.page-title{font-size:1.6rem;font-weight:700;margin-bottom:6px;}
+.page-sub{color:#64748b;margin-bottom:28px;font-size:0.9rem;}
+
+.admin-balance{background:#1e3a5f;border:1px solid #38bdf8;border-radius:12px;padding:16px 20px;margin-bottom:24px;max-width:480px;}
+.admin-balance .label{font-size:0.8rem;color:#94a3b8;text-transform:uppercase;}
+.admin-balance .value{font-size:1.4rem;font-weight:700;color:#38bdf8;}
+
+.card{background:#1e293b;border-radius:12px;padding:28px;border:1px solid #334155;max-width:480px;}
+.card h3{font-size:1.1rem;font-weight:600;margin-bottom:20px;color:#e2e8f0;}
+
+label{display:block;margin-bottom:6px;font-size:0.85rem;color:#94a3b8;}
+select, input[type=number]{
+    width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;
+    background:#0f172a;color:#e2e8f0;font-size:0.95rem;margin-bottom:18px;
+}
+select:focus, input:focus{outline:none;border-color:#38bdf8;}
+
+button{
+    width:100%;padding:12px;background:#38bdf8;color:#0f172a;
+    font-weight:700;font-size:0.95rem;border:none;border-radius:8px;cursor:pointer;
+}
+button:hover{background:#7dd3fc;}
+
+.alert-success{background:#14532d;color:#4ade80;padding:12px 16px;border-radius:8px;margin-bottom:20px;}
+.alert-error{background:#7f1d1d;color:#f87171;padding:12px 16px;border-radius:8px;margin-bottom:20px;}
+
+.agents-table{margin-top:36px;}
+.agents-table h3{font-size:1rem;font-weight:600;margin-bottom:14px;color:#e2e8f0;}
+table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+thead th{background:#0f172a;color:#64748b;padding:10px 14px;text-align:left;font-weight:600;text-transform:uppercase;font-size:0.75rem;letter-spacing:.05em;}
+tbody tr:hover{background:#0f172a;}
+td{padding:10px 14px;border-bottom:1px solid #334155;color:#cbd5e1;}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="brand">&#127968; Admin Panel</div>
+  <nav>
+    <a th:href="@{/admin/dashboard}"><span class="icon">&#128200;</span> Dashboard</a>
+    <a th:href="@{/admin/users}"><span class="icon">&#128101;</span> Users</a>
+    <a th:href="@{/admin/loans}"><span class="icon">&#128176;</span> Loans</a>
+    <a th:href="@{/admin/transactions}"><span class="icon">&#128260;</span> Transactions</a>
+    <a th:href="@{/admin/agents/deposit}" class="active"><span class="icon">&#128176;</span> Agent Deposit</a>
+    <a th:href="@{/logout}"><span class="icon">&#128682;</span> Logout</a>
+  </nav>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="page-title">Agent Deposit</div>
+  <div class="page-sub">Transfer funds from your admin account to an agent's account</div>
+
+  <!-- Admin Balance -->
+  <div class="admin-balance" th:if="${admin}">
+    <div class="label">Your Admin Balance</div>
+    <div class="value" th:text="${'KES ' + admin.balance}">KES 0.00</div>
+    <div style="font-size:0.8rem;color:#64748b;margin-top:4px;">
+      Account: <span th:text="${admin.accountNumber}"></span>
+    </div>
+  </div>
+
+  <!-- Flash messages -->
+  <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert-error" th:text="${errorMessage}"></div>
+
+  <div class="card">
+    <h3>&#128176; Deposit to Agent</h3>
+    <form th:action="@{/admin/agents/deposit}" method="post">
+      <label for="agentId">Select Agent</label>
+      <select name="agentId" id="agentId" required>
+        <option value="" disabled selected>-- Choose an agent --</option>
+        <option th:each="agent : ${agents}"
+                th:value="${agent.id}"
+                th:text="${agent.fullName + ' (' + agent.accountNumber + ') — Balance: ' + agent.balance}">
+        </option>
+      </select>
+
+      <label for="amount">Amount (KES)</label>
+      <input type="number" id="amount" name="amount" min="1" step="0.01" placeholder="Enter amount" required />
+
+      <button type="submit">&#128176; Deposit Funds</button>
+    </form>
+  </div>
+
+  <!-- Agents list -->
+  <div class="agents-table">
+    <div class="card" style="max-width:100%;margin-top:28px;">
+      <h3>All Agents</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Account No.</th>
+            <th>Balance</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="agent : ${agents}">
+            <td th:text="${agent.fullName}"></td>
+            <td th:text="${agent.email}"></td>
+            <td th:text="${agent.accountNumber}"></td>
+            <td th:text="${'KES ' + agent.balance}"></td>
+            <td th:text="${agent.status}"></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(agents)}">
+            <td colspan="5" style="text-align:center;color:#64748b;">No agents found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

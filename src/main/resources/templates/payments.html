@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Payments</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+        /* ===== GLOBAL THEME ===== */
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body{
+            font-family:"Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+
+        .container{
+            width:100%;
+            max-width:600px;
+            background:#fff;
+            padding:30px;
+            border-radius:14px;
+            box-shadow:0 20px 50px rgba(0,0,0,0.2);
+            animation:fadeIn .5s ease-in-out;
+        }
+
+        h2{
+            text-align:center;
+            color:#2c5364;
+            margin-bottom:20px;
+        }
+
+        .tabs{
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:20px;
+        }
+
+        .tab{
+            flex:1;
+            text-align:center;
+            padding:10px;
+            cursor:pointer;
+            border-radius:8px;
+            background:#e9ecef;
+            margin:0 5px;
+            font-size:14px;
+            transition:.3s;
+        }
+
+        .tab.active{
+            background:#2c5364;
+            color:white;
+        }
+
+        .form-section{
+            display:none;
+            animation:fadeIn .4s ease-in-out;
+        }
+
+        .form-section.active{
+            display:block;
+        }
+
+        .input-group{
+            margin-bottom:15px;
+        }
+
+        input, select{
+            width:100%;
+            padding:12px;
+            border-radius:8px;
+            border:1px solid #ccc;
+            font-size:14px;
+        }
+
+        input:focus, select:focus{
+            border-color:#007bff;
+            box-shadow:0 0 6px rgba(0,123,255,0.3);
+            outline:none;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:8px;
+            font-weight:600;
+            cursor:pointer;
+            margin-top:10px;
+            transition:.3s;
+        }
+
+        .primary-btn{
+            background:#2c5364;
+            color:white;
+        }
+
+        .primary-btn:hover{
+            background:#1c3640;
+        }
+
+        .back-btn{
+            display:block;
+            margin-top:20px;
+            text-align:center;
+            text-decoration:none;
+            color:#2c5364;
+            font-weight:600;
+        }
+
+        @media(max-width:600px){
+            .container{padding:20px;}
+            .tabs{flex-direction:column;}
+            .tab{margin:5px 0;}
+        }
+
+        @keyframes fadeIn{
+            from{opacity:0;transform:translateY(10px);}
+            to{opacity:1;transform:translateY(0);}
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Payments Center</h2>
+
+    <!-- ===== TABS ===== -->
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('transfer')">Send Money</div>
+        <div class="tab" onclick="switchTab('bill')">Pay Bill</div>
+        <div class="tab" onclick="switchTab('airtime')">Buy Airtime</div>
+    </div>
+
+    <!-- ================= SEND MONEY ================= -->
+    <div id="transfer" class="form-section active">
+        <form th:action="@{/payments/transfer/preview}" method="post">
+                <div class="input-group">
+                <input type="text" name="toAccount" placeholder="Receiver Account Number" required>
+            </div>
+
+            <div class="input-group">
+                <input type="number" name="amount" step="0.01" placeholder="Amount (KES)" required>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="pin" placeholder="Enter PIN" required>
+            </div>
+
+            <button class="primary-btn">Send Money</button>
+        </form>
+        
+    </div>
+
+    <!-- ================= PAY BILL ================= -->
+    <div id="bill" class="form-section">
+        <form th:action="@{/payments/bill}" method="post">
+            <div class="input-group">
+                <select name="billType" required>
+                    <option value="">Select Bill Type</option>
+                    <option value="ELECTRICITY">Electricity</option>
+                    <option value="WATER">Water</option>
+                    <option value="INTERNET">Internet</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <input type="text" name="accountNumber" placeholder="Bill Account Number" required>
+            </div>
+
+            <div class="input-group">
+                <input type="number" name="amount" step="0.01" placeholder="Amount (KES)" required>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="pin" placeholder="Enter PIN" required>
+            </div>
+
+            <button class="primary-btn">Pay Bill</button>
+        </form>
+    </div>
+
+    <!-- ================= AIRTIME ================= -->
+    <div id="airtime" class="form-section">
+        <form th:action="@{/payments/airtime}" method="post">
+            <div class="input-group">
+                <input type="text" name="phone" placeholder="Phone Number" required>
+            </div>
+
+            <div class="input-group">
+                <input type="number" name="amount" step="0.01" placeholder="Amount (KES)" required>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="pin" placeholder="Enter PIN" required>
+            </div>
+
+            <button class="primary-btn">Buy Airtime</button>
+        </form>
+    </div>
+
+    <a th:href="@{/dashboard/customer}" class="back-btn">← Back to Dashboard</a>
+
+</div>
+
+<script>
+function switchTab(id){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.form-section').forEach(f=>f.classList.remove('active'));
+
+    event.target.classList.add('active');
+    document.getElementById(id).classList.add('active');
+}
+</script>
+
+<script>
+function switchTab(id){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.form-section').forEach(f=>f.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById(id).classList.add('active');
+}
+
+// Optional: confirm before preview submit
+document.querySelector('#transfer form').addEventListener('submit', function(e){
+    let toAccount = this.toAccount.value.trim();
+    let amount = parseFloat(this.amount.value);
+    if(!toAccount || isNaN(amount) || amount <=0){
+        e.preventDefault();
+        alert("Enter valid account number and amount");
+    }
+});
+</script>
+
+</body>
+</html>
